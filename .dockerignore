@@ -15,3 +15,10 @@ prueba_conexion.php
 
 # Configuración de Render (no se necesita dentro de la imagen)
 render.yaml
+
+# Carpetas de una subida anterior por partes en GitHub: no deben publicarse
+1_raiz/
+2_admin/
+3_config/
+4_database/
+5_docker/
