@@ -39,4 +39,6 @@ ENV APP_ENV=produccion
 
 # 6. Copia el código (menos lo que dice .dockerignore) a la carpeta de Apache.
 COPY . /var/www/html/
-RUN chown -R www-data:www-data /var/www/html
+#    La carpeta docker/ ya se usó arriba; no debe quedar publicada.
+RUN rm -rf /var/www/html/docker \
+ && chown -R www-data:www-data /var/www/html
