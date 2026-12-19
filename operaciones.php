@@ -10,11 +10,11 @@
  */
 
 // ---------------------------------------------------------------------
-// Datos del negocio (cámbialos aquí si cambia el horario o el teléfono)
+// Datos del negocio: nombre, horario, teléfono... se cambian desde el
+// admin (apartado "Página") y se leen con ajuste('clave').
 // ---------------------------------------------------------------------
-define('HORA_APERTURA', '07:00');       // formato 24 h
-define('HORA_CIERRE', '18:00');
-define('TELEFONO_WHATSAPP', '524831142390');   // 52 + 10 dígitos, para wa.me
+require_once __DIR__ . '/config/ajustes.php';
+
 define('MAX_PEDIDOS_POR_HORA', 5);              // límite anti-spam por IP
 
 // ¿Se aceptan pedidos con el comedor cerrado?
@@ -30,7 +30,7 @@ const FORMAS_PAGO  = ['efectivo' => 'Efectivo', 'tarjeta' => 'Tarjeta', 'transfe
 function comedor_abierto(): bool
 {
     $ahora = date('H:i');
-    return $ahora >= HORA_APERTURA && $ahora < HORA_CIERRE;
+    return $ahora >= ajuste('hora_apertura') && $ahora < ajuste('hora_cierre');
 }
 
 function acepta_pedidos(): bool
@@ -279,7 +279,7 @@ function guardar_pedido(array $post, string $ip): array
 function enlace_whatsapp(int $numero, array $renglones, float $total, string $nombre,
                          string $tipo, ?string $direccion, string $formaPago, ?string $notas): string
 {
-    $lineas = ["Hola, hice el pedido #$numero en Comedor Nony's:", ''];
+    $lineas = ["Hola, hice el pedido #$numero en " . ajuste('nombre') . ':', ''];
     foreach ($renglones as $r) {
         $lineas[] = $r['cantidad'] . ' x ' . $r['nombre'] . ' — ' . dinero($r['subtotal']);
     }
@@ -291,5 +291,5 @@ function enlace_whatsapp(int $numero, array $renglones, float $total, string $no
     if ($notas) {
         $lineas[] = 'Notas: ' . $notas;
     }
-    return 'https://wa.me/' . TELEFONO_WHATSAPP . '?text=' . rawurlencode(implode("\n", $lineas));
+    return 'https://wa.me/52' . ajuste('telefono') . '?text=' . rawurlencode(implode("\n", $lineas));
 }

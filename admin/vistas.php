@@ -87,7 +87,7 @@ HTML;
  */
 function vista_panel(string $seccion, array $categorias, string $usuario): string
 {
-    $titulos = ['platillos' => 'Platillos', 'categorias' => 'Categorías', 'pedidos' => 'Pedidos'];
+    $titulos = ['platillos' => 'Platillos', 'categorias' => 'Categorías', 'pedidos' => 'Pedidos', 'pagina' => 'Página'];
     $html = vista_inicio_html($titulos[$seccion]);
 
     // Clase "active" en el enlace de la sección actual
@@ -108,6 +108,7 @@ function vista_panel(string $seccion, array $categorias, string $usuario): strin
         <li class="nav-item"><a class="nav-link {$activo('categorias')}" href="index.php?s=categorias"><i class="bi bi-tags"></i> Categorías</a></li>
         <li class="nav-item"><a class="nav-link {$activo('pedidos')}" href="index.php?s=pedidos"><i class="bi bi-receipt"></i> Pedidos
           <span class="badge rounded-pill text-bg-danger d-none" id="contador-nuevos" title="Pedidos nuevos de hoy">0</span></a></li>
+        <li class="nav-item"><a class="nav-link {$activo('pagina')}" href="index.php?s=pagina"><i class="bi bi-pencil-square"></i> Página</a></li>
       </ul>
       <div class="d-flex align-items-center gap-3">
         <a class="small" href="../" target="_blank" rel="noopener"><i class="bi bi-box-arrow-up-right"></i> Ver página</a>
@@ -124,6 +125,7 @@ HTML;
         'platillos'  => vista_seccion_platillos($categorias),
         'categorias' => vista_seccion_categorias(),
         'pedidos'    => vista_seccion_pedidos(),
+        'pagina'     => vista_seccion_pagina(ajustes()),
     };
 
     return $html . '</main>' . vista_fin_html();
@@ -559,5 +561,76 @@ $notas
   <tfoot><tr><th colspan="2">Total</th><th class="text-end fs-5">\$$total</th></tr></tfoot>
 </table>
 <div class="d-grid gap-2">$botones</div>
+HTML;
+}
+
+// =====================================================================
+//  SECCIÓN PÁGINA (textos que ve el cliente)
+// =====================================================================
+
+/*
+ * Formulario con los valores actuales. Cada valor se escapa con e()
+ * porque va dentro de value="..." (alguien pudo guardar comillas o <).
+ */
+function vista_seccion_pagina(array $a): string
+{
+    $v = array_map('e', $a);
+    $et = array_map('e', ETIQUETAS_AJUSTES);
+    $max = AJUSTES_MAXIMO;
+
+    return <<<HTML
+<div class="mb-3">
+  <h1 class="h3 mb-0">Página</h1>
+  <p class="text-muted small mb-0">Cambia los textos y datos que ven tus clientes. Los cambios se ven al momento.</p>
+</div>
+
+<form class="card shadow-sm" id="form-ajustes" novalidate>
+  <div class="card-body p-4">
+    <h2 class="h6 text-uppercase text-muted mb-3">Encabezado</h2>
+    <div class="mb-3">
+      <label for="aj-nombre" class="form-label">{$et['nombre']} *</label>
+      <input type="text" class="form-control" id="aj-nombre" name="nombre" value="{$v['nombre']}" maxlength="{$max['nombre']}" required>
+      <div class="form-text">La última palabra se pinta con el color de la marca. Ej.: Comedor <strong style="color:var(--nonys-fucsia)">Nony's</strong></div>
+    </div>
+    <div class="mb-3">
+      <label for="aj-lema" class="form-label">{$et['lema']} *</label>
+      <textarea class="form-control" id="aj-lema" name="lema" rows="2" maxlength="{$max['lema']}" required>{$v['lema']}</textarea>
+    </div>
+    <div class="mb-4">
+      <label for="aj-titulo-hoy" class="form-label">{$et['titulo_hoy']} *</label>
+      <input type="text" class="form-control" id="aj-titulo-hoy" name="titulo_hoy" value="{$v['titulo_hoy']}" maxlength="{$max['titulo_hoy']}" required>
+      <div class="form-text">Título de la sección con los platillos marcados como "Comida del día".</div>
+    </div>
+
+    <h2 class="h6 text-uppercase text-muted mb-3">Datos del negocio</h2>
+    <div class="row g-3">
+      <div class="col-md-7">
+        <label for="aj-direccion" class="form-label">{$et['direccion']} *</label>
+        <input type="text" class="form-control" id="aj-direccion" name="direccion" value="{$v['direccion']}" maxlength="{$max['direccion']}" required>
+      </div>
+      <div class="col-md-5">
+        <label for="aj-telefono" class="form-label">{$et['telefono']} *</label>
+        <input type="tel" class="form-control" id="aj-telefono" name="telefono" value="{$v['telefono']}" maxlength="14" inputmode="numeric" required>
+        <div class="form-text">10 dígitos. A este número llegan los mensajes de los pedidos.</div>
+      </div>
+      <div class="col-6 col-md-3">
+        <label for="aj-apertura" class="form-label">{$et['hora_apertura']} *</label>
+        <input type="time" class="form-control" id="aj-apertura" name="hora_apertura" value="{$v['hora_apertura']}" required>
+      </div>
+      <div class="col-6 col-md-3">
+        <label for="aj-cierre" class="form-label">{$et['hora_cierre']} *</label>
+        <input type="time" class="form-control" id="aj-cierre" name="hora_cierre" value="{$v['hora_cierre']}" required>
+      </div>
+      <div class="col-md-6 d-flex align-items-end">
+        <p class="form-text mb-2">Fuera de este horario la página dice "Cerrado" y no acepta pedidos.</p>
+      </div>
+    </div>
+    <div class="alert alert-danger d-none mt-3 mb-0" id="error-ajustes" role="alert"></div>
+  </div>
+  <div class="card-footer bg-white d-flex justify-content-end gap-2 p-3">
+    <a class="btn btn-outline-secondary" href="../" target="_blank" rel="noopener"><i class="bi bi-eye"></i> Ver página</a>
+    <button type="submit" class="btn btn-nonys" id="btn-guardar-ajustes"><i class="bi bi-check-lg"></i> Guardar cambios</button>
+  </div>
+</form>
 HTML;
 }

@@ -27,6 +27,8 @@ function exito(string $mensaje, array $extra = []): array
 }
 
 // texto() e id_valido() están en config/seguridad.php (también las usa la página pública).
+// ajustes(), validar_ajustes() y AJUSTES_DEFECTO están en config/ajustes.php.
+require_once __DIR__ . '/../config/ajustes.php';
 
 // =====================================================================
 //  LOGIN
@@ -604,4 +606,38 @@ function cambiar_estado_pedido($id, $nuevo): array
         return error_op('Alguien más cambió este pedido. Revisa su estado actual.');
     }
     return exito('Pedido #' . (int) $pedido['id'] . ' marcado como ' . $nuevo . '.');
+}
+
+// =====================================================================
+//  PÁGINA (textos y datos del negocio que ve el cliente)
+// =====================================================================
+
+/*
+ * Guarda todos los ajustes del formulario "Página".
+ * INSERT ... ON DUPLICATE KEY UPDATE: si la clave ya existe la actualiza,
+ * si no existe la crea. Todo dentro de una transacción: o se guardan
+ * todos los campos o ninguno.
+ */
+function guardar_ajustes(array $post): array
+{
+    $v = validar_ajustes($post);
+    if (!$v['ok']) {
+        return error_op($v['mensaje']);
+    }
+
+    $db = conectar();
+    $db->begin_transaction();
+    try {
+        $stmt = $db->prepare('INSERT INTO ajustes (clave, valor) VALUES (?, ?)
+                              ON DUPLICATE KEY UPDATE valor = VALUES(valor)');
+        foreach ($v['datos'] as $clave => $valor) {
+            $stmt->bind_param('ss', $clave, $valor);
+            $stmt->execute();
+        }
+        $db->commit();
+    } catch (mysqli_sql_exception $ex) {
+        $db->rollback();
+        throw $ex;   // controlador.php lo registra y responde un error genérico
+    }
+    return exito('Cambios guardados. Ya se ven en la página.');
 }

@@ -66,6 +66,11 @@ try {
             $r = ['ok' => true, 'mensaje' => 'Sesión cerrada.'];
             break;
 
+        // ---------- Página (textos del negocio) ----------
+        case 'guardar_ajustes':
+            $r = guardar_ajustes($_POST);
+            break;
+
         // ---------- Categorías ----------
         case 'listar_categorias':
             $r = ['ok' => true, 'html' => vista_filas_categorias(listar_categorias())];
