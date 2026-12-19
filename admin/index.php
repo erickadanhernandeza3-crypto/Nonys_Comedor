@@ -19,8 +19,8 @@ if (!admin_logueado()) {
     exit;
 }
 
-// Solo se aceptan estas tres secciones; cualquier otro valor -> platillos.
-$secciones = ['platillos', 'categorias', 'pedidos'];
+// Solo se aceptan estas secciones; cualquier otro valor -> platillos.
+$secciones = ['platillos', 'categorias', 'pedidos', 'pagina'];
 $seccion = in_array($_GET['s'] ?? '', $secciones, true) ? $_GET['s'] : 'platillos';
 
 $categorias = $seccion === 'platillos' ? listar_categorias() : [];

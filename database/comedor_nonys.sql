@@ -19,6 +19,7 @@ CREATE DATABASE IF NOT EXISTS comedor_nonys
 USE comedor_nonys;
 
 -- Se borran en orden inverso a las dependencias (primero las "hijas")
+DROP TABLE IF EXISTS ajustes;
 DROP TABLE IF EXISTS pedido_detalle;
 DROP TABLE IF EXISTS pedidos;
 DROP TABLE IF EXISTS platillos;
@@ -128,6 +129,17 @@ CREATE TABLE pedido_detalle (
   CONSTRAINT fk_detalle_platillo
     FOREIGN KEY (platillo_id) REFERENCES platillos (id)
     ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ---------------------------------------------------------------------
+-- ajustes: textos y datos del negocio que se editan en el admin (apartado
+-- "Página"). Pares clave => valor. Si una clave falta, PHP usa el valor por
+-- defecto de config/ajustes.php, por eso la tabla puede empezar vacía.
+-- ---------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS ajustes (
+  clave  VARCHAR(40)   NOT NULL,                 -- ej. 'nombre', 'lema', 'telefono'
+  valor  VARCHAR(255)  NOT NULL,
+  PRIMARY KEY (clave)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- =====================================================================

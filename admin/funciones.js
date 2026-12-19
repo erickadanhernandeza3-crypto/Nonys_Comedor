@@ -461,6 +461,36 @@ const Pedidos = {
 };
 
 // =====================================================================
+//  PÁGINA: textos y datos del negocio que ve el cliente
+// =====================================================================
+
+const Pagina = {
+    iniciar() {
+        document.getElementById('form-ajustes').addEventListener('submit', (ev) => this.guardar(ev));
+    },
+
+    async guardar(ev) {
+        ev.preventDefault();
+        const form = ev.target;
+        mostrarError('error-ajustes', '');
+        if (!form.checkValidity()) {
+            form.reportValidity();
+            return;
+        }
+        // Revisión rápida en el navegador (el servidor vuelve a revisar todo).
+        if (form.hora_apertura.value >= form.hora_cierre.value) {
+            return mostrarError('error-ajustes', 'La hora de apertura debe ser antes que la de cierre.');
+        }
+        const boton = document.getElementById('btn-guardar-ajustes');
+        boton.disabled = true;
+        const r = await peticion('guardar_ajustes', new FormData(form));
+        boton.disabled = false;
+        if (!r.ok) return mostrarError('error-ajustes', r.mensaje);
+        aviso(r.mensaje);
+    },
+};
+
+// =====================================================================
 //  ARRANQUE: según qué elementos existan en la página
 // =====================================================================
 
@@ -469,6 +499,7 @@ document.addEventListener('DOMContentLoaded', () => {
     iniciarSalir();
     if (document.getElementById('lista-platillos')) Platillos.iniciar();
     if (document.getElementById('lista-categorias')) Categorias.iniciar();
+    if (document.getElementById('form-ajustes')) Pagina.iniciar();
 
     // En la página de pedidos, la lista ya actualiza el contador; en las demás, solo el contador.
     if (document.getElementById('lista-pedidos')) Pedidos.iniciar();

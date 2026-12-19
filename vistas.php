@@ -25,6 +25,19 @@ function hora_12(string $hora24): string
 }
 
 /*
+ * Nombre con la ÚLTIMA palabra en degradado: "Comedor Nony's" -> Comedor <span>Nony's</span>.
+ * Si es una sola palabra, toda va en degradado. Cada parte se escapa con e().
+ */
+function vista_nombre_marca(string $nombre): string
+{
+    $pos = mb_strrpos($nombre, ' ');
+    if ($pos === false) {
+        return '<span class="degradado">' . e($nombre) . '</span>';
+    }
+    return e(mb_substr($nombre, 0, $pos)) . ' <span class="degradado">' . e(mb_substr($nombre, $pos + 1)) . '</span>';
+}
+
+/*
  * Página completa.
  *   $menu: resultado de obtener_menu()
  *   $abierto: ¿está en horario?
@@ -32,12 +45,21 @@ function hora_12(string $hora24): string
  */
 function vista_pagina(array $menu, bool $abierto, bool $aceptaPedidos): string
 {
-    $horario  = hora_12(HORA_APERTURA) . ' a ' . hora_12(HORA_CIERRE);
-    $telefono = substr(TELEFONO_WHATSAPP, 2);                       // 4831142390
+    $a = ajustes();                                                 // textos editables desde el admin
+    $horario  = hora_12($a['hora_apertura']) . ' a ' . hora_12($a['hora_cierre']);
+    $telefono = $a['telefono'];                                     // 4831142390 (ya validado: 10 dígitos)
     $telVisible = substr($telefono, 0, 3) . ' ' . substr($telefono, 3, 3) . ' ' . substr($telefono, 6); // 483 114 2390
     $estadoClase = $abierto ? 'abierto' : 'cerrado';
     $estadoTexto = $abierto ? 'Abierto ahora' : 'Cerrado ahora';
     $acepta = $aceptaPedidos ? '1' : '0';
+
+    // Textos del admin, escapados UNA vez aquí para usarlos en el HTML.
+    $nombreMarca = vista_nombre_marca($a['nombre']);
+    $nombre    = e($a['nombre']);
+    $lema      = e($a['lema']);
+    $direccion = e($a['direccion']);
+    $tituloHoy = e($a['titulo_hoy']);
+    $horarioE  = e($horario);
 
     // --- Barra de categorías ---
     $enlaces = '';
@@ -61,7 +83,7 @@ function vista_pagina(array $menu, bool $abierto, bool $aceptaPedidos): string
 <section id="hoy" class="seccion seccion-hoy" aria-labelledby="titulo-hoy">
   <div class="container">
     <p class="sobretitulo">Hoy, $fecha</p>
-    <h2 id="titulo-hoy" class="titulo-seccion">Comida del día</h2>
+    <h2 id="titulo-hoy" class="titulo-seccion">$tituloHoy</h2>
     <div class="carrusel-hoy">$tarjetas</div>
   </div>
 </section>
@@ -97,10 +119,10 @@ HTML;
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Comedor Nony's · Comida tradicional mexicana y huasteca</title>
+  <title>$nombre · Comida tradicional mexicana y huasteca</title>
   <meta name="description" content="Comida del día, antojitos y platillos de la Huasteca Potosina. Haz tu pedido en línea: a domicilio, para recoger o para comer aquí.">
   <meta name="theme-color" content="#ffffff">
-  <meta property="og:title" content="Comedor Nony's">
+  <meta property="og:title" content="$nombre">
   <meta property="og:description" content="Comida tradicional mexicana y de la Huasteca Potosina. Mira la comida del día y haz tu pedido.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -116,11 +138,11 @@ HTML;
   <div class="hero-luces" aria-hidden="true"><span></span><span></span><span></span></div>
   <div class="container hero-contenido">
     <span class="estado $estadoClase"><span class="punto"></span>$estadoTexto</span>
-    <h1 class="titulo-marca">Comedor <span class="degradado">Nony's</span></h1>
-    <p class="lema">Cocina tradicional mexicana y de la Huasteca Potosina, hecha como en casa.</p>
+    <h1 class="titulo-marca">$nombreMarca</h1>
+    <p class="lema">$lema</p>
     <div class="chips">
-      <span class="chip"><i class="bi bi-geo-alt-fill"></i> Boulevard ISSSTE</span>
-      <span class="chip"><i class="bi bi-clock-fill"></i> $horario</span>
+      <span class="chip"><i class="bi bi-geo-alt-fill"></i> $direccion</span>
+      <span class="chip"><i class="bi bi-clock-fill"></i> $horarioE</span>
     </div>
     <div class="acciones-hero">
       <a class="btn btn-oscuro" href="#menu"><i class="bi bi-journal-text"></i> Ver menú</a>
@@ -142,8 +164,8 @@ HTML;
 
 <footer class="pie">
   <div class="container py-5 text-center">
-    <p class="pie-marca mb-1">Comedor <span class="degradado">Nony's</span></p>
-    <p class="mb-0 small">Boulevard ISSSTE · $horario · <a href="tel:+52$telefono">$telVisible</a></p>
+    <p class="pie-marca mb-1">$nombreMarca</p>
+    <p class="mb-0 small">$direccion · $horarioE · <a href="tel:+52$telefono">$telVisible</a></p>
   </div>
 </footer>
 
