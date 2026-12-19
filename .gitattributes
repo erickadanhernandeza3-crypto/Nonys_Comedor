@@ -1,0 +1,8 @@
+# Saltos de línea: todo en formato Linux (LF), porque Render construye en Linux.
+* text=auto eol=lf
+# El script de PowerShell es de Windows: se queda con CRLF.
+*.ps1 text eol=crlf
+# Imágenes: nunca tocarlas
+*.png binary
+*.jpg binary
+*.webp binary
