@@ -4,7 +4,7 @@
 .dockerignore
 .vscode
 Dockerfile
-docker/
+# (docker/ SÍ entra: el Dockerfile copia de ahí su configuración y luego la borra)
 DESPLIEGUE.md
 
 # El script SQL solo se usa una vez para crear la base; no debe poder descargarse
