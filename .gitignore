@@ -1,0 +1,6 @@
+# Archivos que no se suben a GitHub
+.vscode/
+*.log
+.env
+Thumbs.db
+desktop.ini

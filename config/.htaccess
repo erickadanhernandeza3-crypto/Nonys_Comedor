@@ -1,0 +1,3 @@
+# Nadie puede abrir esta carpeta desde el navegador.
+# PHP sí puede incluir los archivos con require_once (eso no pasa por Apache).
+Require all denied

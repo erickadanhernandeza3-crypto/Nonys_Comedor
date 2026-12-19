@@ -1,0 +1,17 @@
+# Archivos que NO entran a la imagen de Render (no se publican en internet)
+.git
+.gitignore
+.dockerignore
+.vscode
+Dockerfile
+docker/
+DESPLIEGUE.md
+
+# El script SQL solo se usa una vez para crear la base; no debe poder descargarse
+database/
+
+# Página de prueba de la Fase 1: no debe existir en producción
+prueba_conexion.php
+
+# Configuración de Render (no se necesita dentro de la imagen)
+render.yaml
